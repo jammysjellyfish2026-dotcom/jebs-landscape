@@ -1439,32 +1439,44 @@
       var submitBtn = form ? form.querySelector('.form-submit') : null;
       var formNote = form ? form.querySelector('.form-note') : null;
       if (form) {
+        var defaultNoteText = formNote ? formNote.textContent : '';
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           if (!form.checkValidity()) {
             form.reportValidity();
             return;
           }
+          if (formNote) {
+            formNote.textContent = defaultNoteText;
+            formNote.style.color = '';
+          }
+          var nameVal = form.elements['name'].value.trim();
+          var emailVal = form.elements['email'].value.trim();
+          var serviceEl = form.elements['service'];
+          var serviceVal = (serviceEl && serviceEl.selectedIndex > 0)
+            ? serviceEl.options[serviceEl.selectedIndex].text
+            : (serviceEl ? serviceEl.value : '');
           var payload = {
-            _subject: 'New estimate request — ' + form.elements['name'].value.trim(),
-            _template: 'table',
-            _captcha: 'false',
-            Name: form.elements['name'].value.trim(),
+            access_key: '0f7c2fbc-830e-4beb-928f-ee56f59bc652',
+            subject: 'New estimate request — ' + nameVal,
+            from_name: "Jeb's Landscape & Lawn Website",
+            replyto: emailVal,
+            Name: nameVal,
             Phone: form.elements['phone'].value.trim(),
-            Email: form.elements['email'].value.trim(),
-            Service: form.elements['service'].value,
+            Email: emailVal,
+            Service: serviceVal,
             'Property address': form.elements['address'].value.trim(),
             Details: form.elements['notes'].value.trim() || '(none)'
           };
           if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
-          fetch('https://formsubmit.co/ajax/Jebslawn2020@gmail.com', {
+          fetch('https://api.web3forms.com/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify(payload)
           })
             .then(function (res) { return res.json(); })
             .then(function (data) {
-              if (data && (data.success === 'true' || data.success === true)) {
+              if (data && data.success === true) {
                 card.classList.add('is-submitted');
                 form.reset();
               } else {
@@ -1486,7 +1498,10 @@
       if (submitAnother) {
         submitAnother.addEventListener('click', function () {
           card.classList.remove('is-submitted');
-          if (formNote) { formNote.style.color = ''; }
+          if (formNote) {
+            formNote.textContent = defaultNoteText;
+            formNote.style.color = '';
+          }
         });
       }
 
